@@ -12,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 import pandas as pd
 from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent.parent
 import joblib
 import json
 
@@ -30,8 +31,8 @@ FEATURE_COLS = []
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global MODEL, FEATURE_COLS
-    model_path = Path("artifacts/model.joblib")
-    feature_path = Path("artifacts/feature_columns.json")
+    model_path = BASE_DIR / "artifacts/model.joblib"
+    feature_path = BASE_DIR / "artifacts/feature_columns.json"   
     
     if model_path.exists():
         MODEL = joblib.load(model_path)
@@ -155,7 +156,8 @@ def forecast():
         raise HTTPException(503, "Model chưa được load")
     
     # 1. Lấy dữ liệu lịch sử từ file Parquet làm nền
-    df_hist = pd.read_parquet("data/observations.parquet")
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    df_hist = pd.read_parquet(BASE_DIR / "data/observations.parquet")
     df_hist["source_datetime"] = pd.to_datetime(df_hist["source_datetime"])
     
     # 2. Lấy dữ liệu realtime từ RAM
