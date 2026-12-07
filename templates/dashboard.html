@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ thống Giám sát PM2.5 | Pro Dashboard</title>
     <link rel="stylesheet" href="/static/styles.css">
-    <!-- Tải thư viện Chart.js để vẽ biểu đồ -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -32,49 +31,70 @@
             </div>
         </header>
 
-        <!-- Stats Cards (Thẻ thống kê nhanh) -->
-        <div class="stats-grid" id="stats-container">
-            <div class="stat-card glass-panel">
-                <div class="stat-title">Trạm ô nhiễm nhất</div>
-                <div class="stat-value text-danger" id="stat-worst-station">--</div>
-                <div class="stat-desc" id="stat-worst-value">Đang tải...</div>
-            </div>
-            <div class="stat-card glass-panel">
-                <div class="stat-title">PM2.5 Trung bình</div>
-                <div class="stat-value text-warning" id="stat-avg-pm">-- µg/m³</div>
-                <div class="stat-desc">Toàn thành phố</div>
-            </div>
-            <div class="stat-card glass-panel">
-                <div class="stat-title">Trạm an toàn nhất</div>
-                <div class="stat-value text-success" id="stat-best-station">--</div>
-                <div class="stat-desc" id="stat-best-value">Đang tải...</div>
-            </div>
-            <div class="stat-card glass-panel">
-                <div class="stat-title">Cập nhật lúc</div>
-                <div class="stat-value" id="stat-time" style="font-size: 20px;">--:--</div>
-                <div class="stat-desc" id="stat-date">Hôm nay</div>
-            </div>
+        <!-- Thanh Điều hướng Tab -->
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('tab-overview')">📊 Tổng quan</button>
+            <button class="tab-btn" onclick="switchTab('tab-analytics')">📈 Phân tích</button>
         </div>
 
-        <!-- Main Grid: Chart & Table -->
-        <div class="main-grid">
-            <!-- Cột trái: Biểu đồ -->
-            <div class="glass-panel chart-panel">
-                <div class="panel-header">
-                    <h2>Biểu đồ dự báo PM2.5</h2>
+        <!-- NỘI DUNG TAB 1: TỔNG QUAN -->
+        <div id="tab-overview" class="tab-content active">
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="stats-container">
+                <div class="stat-card glass-panel">
+                    <div class="stat-title">Trạm ô nhiễm nhất</div>
+                    <div class="stat-value text-danger" id="stat-worst-station">--</div>
+                    <div class="stat-desc" id="stat-worst-value">Đang tải...</div>
                 </div>
-                <div class="chart-container">
-                    <canvas id="pmChart"></canvas>
+                <div class="stat-card glass-panel">
+                    <div class="stat-title">PM2.5 Trung bình</div>
+                    <div class="stat-value text-warning" id="stat-avg-pm">-- µg/m³</div>
+                    <div class="stat-desc">Toàn thành phố</div>
+                </div>
+                <div class="stat-card glass-panel">
+                    <div class="stat-title">Trạm an toàn nhất</div>
+                    <div class="stat-value text-success" id="stat-best-station">--</div>
+                    <div class="stat-desc" id="stat-best-value">Đang tải...</div>
+                </div>
+                <div class="stat-card glass-panel">
+                    <div class="stat-title">Cập nhật lúc</div>
+                    <div class="stat-value" id="stat-time" style="font-size: 20px;">--:--</div>
+                    <div class="stat-desc" id="stat-date">Hôm nay</div>
                 </div>
             </div>
 
-            <!-- Cột phải: Bảng dữ liệu -->
-            <div class="glass-panel table-panel">
+            <!-- Bảng dữ liệu -->
+            <div class="glass-panel table-panel" style="margin-top: 24px;">
                 <div class="panel-header">
                     <h2>Bảng dữ liệu chi tiết</h2>
                 </div>
                 <div class="table-container" id="table-container">
                     <div class="loading-state">Đang truy xuất dữ liệu...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NỘI DUNG TAB 2: PHÂN TÍCH -->
+        <div id="tab-analytics" class="tab-content">
+            <div class="analytics-grid">
+                <!-- Biểu đồ cột -->
+                <div class="glass-panel chart-panel">
+                    <div class="panel-header">
+                        <h2>Biểu đồ dự báo PM2.5</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="pmChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ tròn -->
+                <div class="glass-panel chart-panel">
+                    <div class="panel-header">
+                        <h2>Tỷ lệ chất lượng không khí</h2>
+                    </div>
+                    <div class="chart-container doughnut-container">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>

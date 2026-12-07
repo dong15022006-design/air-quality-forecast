@@ -1,4 +1,16 @@
-let pmChartInstance = null; // Biến lưu trữ biểu đồ để tránh vẽ đè
+let pmChartInstance = null;
+let doughnutChartInstance = null;
+
+// Hàm chuyển đổi Tab
+function switchTab(tabId) {
+    // Ẩn tất cả tab content và xóa class active
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    
+    // Hiện tab được chọn
+    document.getElementById(tabId).classList.add('active');
+    event.target.classList.add('active');
+}
 
 async function fetchForecast() {
     const tableContainer = document.getElementById('table-container');
@@ -15,16 +27,14 @@ async function fetchForecast() {
             return;
         }
 
-        // 1. Tính toán các chỉ số KPI
+        // 1. Tính toán KPI
         const pmValues = data.points.map(p => p.predicted_pm25);
         const avgPm = pmValues.reduce((a, b) => a + b, 0) / pmValues.length;
-        
-        // Sắp xếp để tìm trạm cao nhất và thấp nhất
         const sorted = [...data.points].sort((a, b) => b.predicted_pm25 - a.predicted_pm25);
         const worst = sorted[0];
         const best = sorted[sorted.length - 1];
 
-        // Cập nhật thẻ KPI
+        // Cập nhật thẻ
         document.getElementById('stat-worst-station').innerText = worst.station;
         document.getElementById('stat-worst-value').innerText = `${worst.predicted_pm25.toFixed(1)} µg/m³`;
         document.getElementById('stat-avg-pm').innerText = `${avgPm.toFixed(1)} µg/m³`;
@@ -35,10 +45,11 @@ async function fetchForecast() {
         document.getElementById('stat-time').innerText = now.toLocaleTimeString('vi-VN');
         document.getElementById('stat-date').innerText = now.toLocaleDateString('vi-VN');
 
-        // 2. Vẽ biểu đồ (Chart.js)
-        renderChart(sorted);
+        // 2. Vẽ biểu đồ
+        renderBarChart(sorted);
+        renderDoughnutChart(sorted);
 
-        // 3. Render Bảng
+        // 3. Vẽ bảng
         renderTable(sorted);
 
     } catch (error) {
@@ -46,21 +57,17 @@ async function fetchForecast() {
     }
 }
 
-function renderChart(data) {
+// Hàm vẽ Biểu đồ cột
+function renderBarChart(data) {
     const ctx = document.getElementById('pmChart').getContext('2d');
-    
-    // Nếu biểu đồ đã tồn tại, hủy nó trước khi vẽ mới
     if (pmChartInstance) pmChartInstance.destroy();
 
-    // Lấy nhãn (Tên trạm) và dữ liệu (PM2.5)
     const labels = data.map(d => d.station);
     const values = data.map(d => d.predicted_pm25);
-
-    // Tạo màu cho từng cột dựa trên mức độ ô nhiễm
     const bgColors = values.map(v => {
-        if (v <= 50) return 'rgba(16, 185, 129, 0.7)'; // Xanh lá
-        if (v <= 100) return 'rgba(245, 158, 11, 0.7)'; // Vàng
-        return 'rgba(239, 68, 68, 0.7)'; // Đỏ
+        if (v <= 50) return 'rgba(16, 185, 129, 0.7)';
+        if (v <= 100) return 'rgba(245, 158, 11, 0.7)';
+        return 'rgba(239, 68, 68, 0.7)';
     });
 
     pmChartInstance = new Chart(ctx, {
@@ -68,7 +75,7 @@ function renderChart(data) {
         data: {
             labels: labels,
             datasets: [{
-                label: 'Nồng độ PM2.5 (µg/m³)',
+                label: 'PM2.5 (µg/m³)',
                 data: values,
                 backgroundColor: bgColors,
                 borderColor: bgColors.map(c => c.replace('0.7', '1')),
@@ -77,38 +84,59 @@ function renderChart(data) {
             }]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                    titleColor: '#fff',
-                    bodyColor: '#fff',
-                    borderColor: 'rgba(56, 189, 248, 0.5)',
-                    borderWidth: 1,
-                    padding: 10,
-                    displayColors: false,
-                    callbacks: {
-                        label: function(context) { return context.raw.toFixed(2) + ' µg/m³'; }
-                    }
-                }
-            },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                    ticks: { color: '#94a3b8' }
-                },
-                x: {
-                    grid: { display: false },
-                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 45 }
-                }
+                y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                x: { grid: { display: false }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 45 } }
             }
         }
     });
 }
 
+// Hàm vẽ Biểu đồ tròn (Tỷ lệ)
+function renderDoughnutChart(data) {
+    const ctx = document.getElementById('doughnutChart').getContext('2d');
+    if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+    // Đếm số lượng trạm theo mức độ
+    let good = 0, moderate = 0, bad = 0;
+    data.forEach(d => {
+        if (d.predicted_pm25 <= 50) good++;
+        else if (d.predicted_pm25 <= 100) moderate++;
+        else bad++;
+    });
+
+    doughnutChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Tốt (0-50)', 'Trung bình (51-100)', 'Nguy hại (>100)'],
+            datasets: [{
+                data: [good, moderate, bad],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)', 
+                    'rgba(245, 158, 11, 0.8)', 
+                    'rgba(239, 68, 68, 0.8)'
+                ],
+                borderColor: '#0f172a',
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#94a3b8', padding: 20, font: { size: 13 } }
+                }
+            },
+            cutout: '65%' // Độ dày của vòng tròn
+        }
+    });
+}
+
+// Hàm render bảng
 function renderTable(data) {
     let html = `<table>
         <thead>
