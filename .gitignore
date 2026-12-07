@@ -1,0 +1,21 @@
+# Môi trường ảo
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database (chứa tài khoản người dùng)
+users.db
+
+# Dữ liệu nặng
+data/raw/
+data/*.parquet
+
+# Model artifacts (nặng)
+artifacts/model.joblib
+
+# Môi trường
+.env

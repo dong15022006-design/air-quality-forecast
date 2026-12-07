@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: air-quality-forecast
+    env: python
+    buildCommand: |
+      pip install -r requirements.txt
+      python -m training.prepare_training_data
+      python -m training.train_models
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
