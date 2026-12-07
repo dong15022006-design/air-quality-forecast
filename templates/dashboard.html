@@ -3,41 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Dự báo PM2.5 | Air Quality</title>
+    <title>Hệ thống Giám sát PM2.5 | Pro Dashboard</title>
     <link rel="stylesheet" href="/static/styles.css">
+    <!-- Tải thư viện Chart.js để vẽ biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div class="dashboard-wrapper">
         <!-- Header -->
-        <header class="glass-header">
-            <div class="header-left">
-                <div class="pulse-icon"></div> <!-- Icon động -->
+        <header class="glass-header top-nav">
+            <div class="brand">
+                <div class="logo-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
                 <div>
-                    <h1>Hệ thống Dự báo PM2.5</h1>
-                    <p id="status">Đang khởi tạo kết nối dữ liệu...</p>
+                    <h1>Air Quality Command Center</h1>
+                    <div class="status-indicator">
+                        <span class="dot pulse"></span> Hệ thống trực tuyến
+                    </div>
                 </div>
             </div>
-            <a href="/logout" class="btn-logout">Đăng xuất</a>
+            <div class="header-actions">
+                <button onclick="fetchForecast()" class="btn-sync">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    Đồng bộ dữ liệu
+                </button>
+                <a href="/logout" class="btn-logout">Đăng xuất</a>
+            </div>
         </header>
 
-        <!-- Main Content -->
-        <main class="glass-main">
-            <div class="action-bar">
-                <button onclick="fetchForecast()" class="btn-update">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
-                    Làm mới dữ liệu
-                </button>
-                <div class="legend">
-                    <span class="legend-item"><span class="dot green"></span> Tốt (0-50)</span>
-                    <span class="legend-item"><span class="dot yellow"></span> Trung bình (51-100)</span>
-                    <span class="legend-item"><span class="dot red"></span> Xấu (>100)</span>
+        <!-- Stats Cards (Thẻ thống kê nhanh) -->
+        <div class="stats-grid" id="stats-container">
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Trạm ô nhiễm nhất</div>
+                <div class="stat-value text-danger" id="stat-worst-station">--</div>
+                <div class="stat-desc" id="stat-worst-value">Đang tải...</div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-title">PM2.5 Trung bình</div>
+                <div class="stat-value text-warning" id="stat-avg-pm">-- µg/m³</div>
+                <div class="stat-desc">Toàn thành phố</div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Trạm an toàn nhất</div>
+                <div class="stat-value text-success" id="stat-best-station">--</div>
+                <div class="stat-desc" id="stat-best-value">Đang tải...</div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-title">Cập nhật lúc</div>
+                <div class="stat-value" id="stat-time" style="font-size: 20px;">--:--</div>
+                <div class="stat-desc" id="stat-date">Hôm nay</div>
+            </div>
+        </div>
+
+        <!-- Main Grid: Chart & Table -->
+        <div class="main-grid">
+            <!-- Cột trái: Biểu đồ -->
+            <div class="glass-panel chart-panel">
+                <div class="panel-header">
+                    <h2>Biểu đồ dự báo PM2.5</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pmChart"></canvas>
                 </div>
             </div>
-            
-            <div id="result-container" class="table-container">
-                <div class="loading-state">Đang tải dữ liệu...</div>
+
+            <!-- Cột phải: Bảng dữ liệu -->
+            <div class="glass-panel table-panel">
+                <div class="panel-header">
+                    <h2>Bảng dữ liệu chi tiết</h2>
+                </div>
+                <div class="table-container" id="table-container">
+                    <div class="loading-state">Đang truy xuất dữ liệu...</div>
+                </div>
             </div>
-        </main>
+        </div>
     </div>
     <script src="/static/dashboard.js"></script>
 </body>
