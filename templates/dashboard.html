@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự báo Chất lượng Không khí</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        /* Thêm CSS cho nút đăng xuất để hiển thị góc phải */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-logout {
+            text-decoration: none;
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn-logout:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>🌫️ Dashboard Dự báo PM2.5 (Realtime)</h1>
+            <div id="status">Đang tải dữ liệu từ API...</div>
+        </div>
+        <!-- Nút Đăng xuất -->
+        <a href="/logout" class="btn-logout">Đăng xuất</a>
+    </header>
+    <main>
+        <button onclick="fetchForecast()">🔄 Cập nhật dữ liệu dự báo</button>
+        
+        <div id="result-container" style="margin-top: 20px;">
+            <!-- Dữ liệu bảng sẽ được JS chèn vào đây -->
+        </div>
+    </main>
+    <script src="/static/dashboard.js"></script>
+</body>
+</html>

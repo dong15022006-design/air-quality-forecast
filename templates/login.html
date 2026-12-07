@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập Hệ thống</title>
+    <style>
+        /* CSS Phong cách Neumorphism */
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: #e0e5ec;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #e0e5ec;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5);
+            width: 350px;
+            text-align: center;
+        }
+        .icon {
+            width: 60px; height: 60px; margin: 0 auto 20px;
+            background: #e0e5ec; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: inset 4px 4px 8px rgb(163,177,198,0.6), inset -4px -4px 8px rgba(255,255,255, 0.5);
+            font-size: 24px;
+        }
+        h2 { color: #4a5568; margin-top: 0; margin-bottom: 5px; font-weight: 700; }
+        p.subtitle { color: #a0aec0; font-size: 13px; margin-bottom: 25px; }
+        
+        .input-group {
+            background: #e0e5ec; border-radius: 50px; margin-bottom: 20px;
+            box-shadow: inset 4px 4px 8px rgb(163,177,198,0.6), inset -4px -4px 8px rgba(255,255,255, 0.5);
+            display: flex; align-items: center; padding: 0 20px;
+        }
+        .input-group input {
+            border: none; background: transparent; outline: none;
+            padding: 15px 10px; width: 100%; color: #4a5568; font-size: 14px;
+        }
+        .input-group input::placeholder { color: #a0aec0; }
+        
+        .btn {
+            width: 100%; padding: 15px; border: none; border-radius: 50px;
+            background: #1da1f2; color: white; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 4px 4px 8px rgb(163,177,198,0.6), -4px -4px 8px rgba(255,255,255, 0.5);
+            transition: 0.3s;
+        }
+        .btn:hover { background: #0d8ddb; }
+        
+        .footer-link { margin-top: 20px; font-size: 13px; color: #a0aec0; }
+        .footer-link a { color: #4a5568; font-weight: bold; text-decoration: none; }
+        
+        .error { color: #e53e3e; font-size: 13px; margin-bottom: 15px; font-weight: 600; }
+        .success { color: #38a169; font-size: 13px; margin-bottom: 15px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📚</div>
+        <h2>Xin chào</h2>
+        <p class="subtitle">Đăng nhập để xem dự báo PM2.5</p>
+        
+        <div id="msg" class="error"></div>
+        
+        <form action="/login" method="post">
+            <div class="input-group">
+                <span>👤</span>
+                <input type="text" name="username" placeholder="Tên đăng nhập" required>
+            </div>
+            <div class="input-group">
+                <span>🔒</span>
+                <input type="password" name="password" placeholder="Mật khẩu" required>
+            </div>
+            <button type="submit" class="btn">Đăng nhập</button>
+        </form>
+        
+        <div class="footer-link">
+            Bạn chưa có tài khoản? <a href="/register">Đăng ký</a>
+        </div>
+    </div>
+
+    <script>
+        // Hiển thị thông báo lỗi/thành công dựa trên URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const msgDiv = document.getElementById('msg');
+        if (urlParams.has('error')) {
+            msgDiv.innerHTML = "❌ Sai tên đăng nhập hoặc mật khẩu!";
+        } else if (urlParams.has('success')) {
+            msgDiv.className = "success";
+            msgDiv.innerHTML = "✅ Đăng ký thành công, hãy đăng nhập!";
+        }
+    </script>
+</body>
+</html>
