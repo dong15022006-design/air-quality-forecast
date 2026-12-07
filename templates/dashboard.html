@@ -3,46 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dự báo Chất lượng Không khí</title>
+    <title>Dashboard Dự báo PM2.5 | Air Quality</title>
     <link rel="stylesheet" href="/static/styles.css">
-    <style>
-        /* Thêm CSS cho nút đăng xuất để hiển thị góc phải */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .btn-logout {
-            text-decoration: none;
-            background-color: #e74c3c;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 14px;
-            transition: background 0.3s;
-        }
-        .btn-logout:hover {
-            background-color: #c0392b;
-        }
-    </style>
 </head>
 <body>
-    <header>
-        <div>
-            <h1>🌫️ Dashboard Dự báo PM2.5 (Realtime)</h1>
-            <div id="status">Đang tải dữ liệu từ API...</div>
-        </div>
-        <!-- Nút Đăng xuất -->
-        <a href="/logout" class="btn-logout">Đăng xuất</a>
-    </header>
-    <main>
-        <button onclick="fetchForecast()">🔄 Cập nhật dữ liệu dự báo</button>
-        
-        <div id="result-container" style="margin-top: 20px;">
-            <!-- Dữ liệu bảng sẽ được JS chèn vào đây -->
-        </div>
-    </main>
+    <div class="dashboard-wrapper">
+        <!-- Header -->
+        <header class="glass-header">
+            <div class="header-left">
+                <div class="pulse-icon"></div> <!-- Icon động -->
+                <div>
+                    <h1>Hệ thống Dự báo PM2.5</h1>
+                    <p id="status">Đang khởi tạo kết nối dữ liệu...</p>
+                </div>
+            </div>
+            <a href="/logout" class="btn-logout">Đăng xuất</a>
+        </header>
+
+        <!-- Main Content -->
+        <main class="glass-main">
+            <div class="action-bar">
+                <button onclick="fetchForecast()" class="btn-update">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>
+                    Làm mới dữ liệu
+                </button>
+                <div class="legend">
+                    <span class="legend-item"><span class="dot green"></span> Tốt (0-50)</span>
+                    <span class="legend-item"><span class="dot yellow"></span> Trung bình (51-100)</span>
+                    <span class="legend-item"><span class="dot red"></span> Xấu (>100)</span>
+                </div>
+            </div>
+            
+            <div id="result-container" class="table-container">
+                <div class="loading-state">Đang tải dữ liệu...</div>
+            </div>
+        </main>
+    </div>
     <script src="/static/dashboard.js"></script>
 </body>
 </html>
