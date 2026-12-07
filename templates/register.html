@@ -2,39 +2,158 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <title>Đăng ký Tài khoản</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký | Air Quality Forecast</title>
     <style>
-        /* Dùng chung CSS với trang Đăng nhập */
+        /* 1. Hiệu ứng nền chuyển động */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #e0e5ec; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .container { background: #e0e5ec; padding: 40px; border-radius: 20px; box-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5); width: 350px; text-align: center; }
-        .icon { width: 60px; height: 60px; margin: 0 auto 20px; background: #e0e5ec; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: inset 4px 4px 8px rgb(163,177,198,0.6), inset -4px -4px 8px rgba(255,255,255, 0.5); font-size: 24px; }
-        h2 { color: #4a5568; margin-top: 0; margin-bottom: 5px; font-weight: 700; }
-        p.subtitle { color: #a0aec0; font-size: 13px; margin-bottom: 25px; }
-        .input-group { background: #e0e5ec; border-radius: 50px; margin-bottom: 20px; box-shadow: inset 4px 4px 8px rgb(163,177,198,0.6), inset -4px -4px 8px rgba(255,255,255, 0.5); display: flex; align-items: center; padding: 0 20px; }
-        .input-group input { border: none; background: transparent; outline: none; padding: 15px 10px; width: 100%; color: #4a5568; font-size: 14px; }
-        .btn { width: 100%; padding: 15px; border: none; border-radius: 50px; background: #1da1f2; color: white; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 4px 4px 8px rgb(163,177,198,0.6), -4px -4px 8px rgba(255,255,255, 0.5); transition: 0.3s; }
-        .btn:hover { background: #0d8ddb; }
-        .footer-link { margin-top: 20px; font-size: 13px; color: #a0aec0; }
-        .footer-link a { color: #4a5568; font-weight: bold; text-decoration: none; }
-        .error { color: #e53e3e; font-size: 13px; margin-bottom: 15px; font-weight: 600; }
+        
+        body {
+            /* Nền gradient động */
+            background: linear-gradient(-45deg, #e0e5ec, #c9d6ff, #e2e2e2, #a1c4fd);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* 2. Hiệu ứng Kính mờ (Glassmorphism) */
+        .container {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 
+                20px 20px 60px rgba(163, 177, 198, 0.4), 
+                -20px -20px 60px rgba(255, 255, 255, 0.8),
+                inset 2px 2px 5px rgba(255, 255, 255, 0.5);
+            width: 380px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover { transform: translateY(-5px); }
+
+        .icon-wrapper {
+            width: 70px; height: 70px; margin: 0 auto 20px;
+            background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 6px 6px 12px rgba(163, 177, 198, 0.5), -6px -6px 12px rgba(255, 255, 255, 0.8);
+            transition: transform 0.5s ease;
+        }
+
+        .icon-wrapper:hover { transform: rotate(360deg); }
+
+        .icon-wrapper svg { width: 35px; height: 35px; fill: #4a5568; }
+
+        h2 { 
+            color: #2d3748; margin-top: 0; margin-bottom: 8px; 
+            font-weight: 800; font-size: 26px; letter-spacing: -0.5px;
+        }
+        
+        p.subtitle { color: #718096; font-size: 14px; margin-bottom: 30px; font-weight: 500; }
+        
+        /* 3. Hiệu ứng Ô nhập liệu */
+        .input-group {
+            background: rgba(255, 255, 255, 0.5); 
+            border-radius: 50px; margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: inset 3px 3px 6px rgba(163, 177, 198, 0.4), inset -3px -3px 6px rgba(255, 255, 255, 0.7), 0 0 0 rgba(29, 161, 242, 0);
+            display: flex; align-items: center; padding: 0 20px;
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.3), inset -2px -2px 5px rgba(255, 255, 255, 0.5), 0 0 10px rgba(29, 161, 242, 0.4);
+            border-color: rgba(29, 161, 242, 0.5);
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .input-group svg {
+            width: 20px; height: 20px; fill: #a0aec0; margin-right: 12px;
+            transition: fill 0.3s ease;
+        }
+
+        .input-group:focus-within svg { fill: #1da1f2; }
+
+        .input-group input {
+            border: none; background: transparent; outline: none;
+            padding: 16px 0; width: 100%; color: #2d3748; font-size: 15px; font-weight: 500;
+        }
+        
+        .input-group input::placeholder { color: #a0aec0; font-weight: 400; }
+        
+        /* 4. Hiệu ứng Nút bấm */
+        .btn {
+            width: 100%; padding: 16px; border: none; border-radius: 50px;
+            background: linear-gradient(135deg, #1da1f2, #0d8ddb); 
+            color: white; font-size: 16px; font-weight: bold;
+            cursor: pointer; 
+            box-shadow: 4px 4px 10px rgba(29, 161, 242, 0.3), -4px -4px 10px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 6px 6px 15px rgba(29, 161, 242, 0.5), -4px -4px 10px rgba(255, 255, 255, 0.6); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn:hover::after { left: 100%; }
+        
+        .footer-link { margin-top: 25px; font-size: 14px; color: #718096; font-weight: 500; }
+        .footer-link a { color: #1da1f2; font-weight: bold; text-decoration: none; position: relative; }
+        
+        .footer-link a::after {
+            content: ''; position: absolute; width: 0%; height: 2px; bottom: -2px; left: 0;
+            background-color: #1da1f2; transition: width 0.3s;
+        }
+        .footer-link a:hover::after { width: 100%; }
+        
+        .error { color: #e53e3e; font-size: 13px; margin-bottom: 15px; font-weight: 600; background: rgba(229, 62, 62, 0.1); padding: 8px; border-radius: 8px; display: none; }
+        
+        /* Hiển thị thông báo khi có lỗi */
+        .error.show { display: block; }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="icon">📝</div>
+        <!-- Icon Đăng ký (User Plus) -->
+        <div class="icon-wrapper">
+            <svg viewBox="0 0 24 24">
+                <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+        </div>
         <h2>Đăng ký</h2>
-        <p class="subtitle">Tạo tài khoản mới</p>
+        <p class="subtitle">Tạo tài khoản mới để sử dụng hệ thống</p>
         
-        <div id="msg" class="error"></div>
+        <div id="msg-box" class="error"></div>
         
         <form action="/register" method="post">
             <div class="input-group">
-                <span>👤</span>
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                 <input type="text" name="username" placeholder="Tên đăng nhập mới" required>
             </div>
             <div class="input-group">
-                <span>🔒</span>
+                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
                 <input type="password" name="password" placeholder="Mật khẩu" required>
             </div>
             <button type="submit" class="btn">Tạo tài khoản</button>
@@ -47,9 +166,10 @@
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
-        const msgDiv = document.getElementById('msg');
+        const msgBox = document.getElementById('msg-box');
         if (urlParams.has('error') && urlParams.get('error') === 'exists') {
-            msgDiv.innerHTML = "❌ Tên đăng nhập này đã có người sử dụng!";
+            msgBox.innerText = "❌ Tên đăng nhập này đã có người sử dụng!";
+            msgBox.classList.add('show');
         }
     </script>
 </body>
