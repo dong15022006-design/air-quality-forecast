@@ -25,7 +25,6 @@ body {
 
 .dashboard-wrapper { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
-/* Glassmorphism Panel */
 .glass-panel {
     background: var(--panel-bg);
     backdrop-filter: blur(16px);
@@ -35,7 +34,6 @@ body {
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(56, 189, 248, 0.05);
 }
 
-/* Header */
 .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; }
 .brand { display: flex; align-items: center; gap: 16px; }
 .logo-box {
@@ -67,7 +65,6 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: 1px; text-transform: upp
 .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
 .tab-btn.active { background: var(--primary); color: #000; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
 
-/* Nội dung Tab */
 .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -83,16 +80,15 @@ h1 { font-size: 22px; font-weight: 700; letter-spacing: 1px; text-transform: upp
 .text-warning { color: var(--warning); text-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
 .text-success { color: var(--success); text-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
 
-/* Layout cho Tab Phân tích */
-.analytics-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+/* Layout Phân tích */
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 1024px) { .analytics-grid { grid-template-columns: 1fr; } }
 
-/* Panels & Chart */
 .table-panel, .chart-panel { padding: 24px; display: flex; flex-direction: column; }
 .panel-header { margin-bottom: 20px; }
 h2 { font-size: 18px; font-weight: 600; color: #fff; border-left: 3px solid var(--primary); padding-left: 10px; }
-.chart-container { position: relative; height: 400px; width: 100%; display: flex; justify-content: center; align-items: center; }
-.doughnut-container { height: 350px; }
+.chart-container { position: relative; height: 350px; width: 100%; display: flex; justify-content: center; align-items: center; }
+.radar-container { height: 450px; } /* Radar to hơn chút */
 
 /* Bảng dữ liệu */
 .table-container { overflow-y: auto; max-height: 500px; flex-grow: 1; }

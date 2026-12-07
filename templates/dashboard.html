@@ -80,20 +80,30 @@
                 <!-- Biểu đồ cột -->
                 <div class="glass-panel chart-panel">
                     <div class="panel-header">
-                        <h2>Biểu đồ dự báo PM2.5</h2>
+                        <h2>Biểu đồ cột: Mức độ PM2.5</h2>
                     </div>
                     <div class="chart-container">
                         <canvas id="pmChart"></canvas>
                     </div>
                 </div>
 
-                <!-- Biểu đồ tròn -->
+                <!-- Biểu đồ đường (Line Chart) -->
                 <div class="glass-panel chart-panel">
                     <div class="panel-header">
-                        <h2>Tỷ lệ chất lượng không khí</h2>
+                        <h2>Biểu đồ đường: Xu hướng theo Trạm</h2>
                     </div>
-                    <div class="chart-container doughnut-container">
-                        <canvas id="doughnutChart"></canvas>
+                    <div class="chart-container">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Biểu đồ Radar (Mạng nhện) -->
+                <div class="glass-panel chart-panel" style="grid-column: 1 / -1;">
+                    <div class="panel-header">
+                        <h2>Biểu đồ Radar: Tổng quan 12 Trạm</h2>
+                    </div>
+                    <div class="chart-container radar-container">
+                        <canvas id="radarChart"></canvas>
                     </div>
                 </div>
             </div>
