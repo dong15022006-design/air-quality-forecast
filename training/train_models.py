@@ -70,8 +70,8 @@ def main():
     )
     
     rf = RandomForestRegressor(
-        n_estimators=100,
-        max_depth=20,
+        n_estimators=50,
+        max_depth=15,
         min_samples_leaf=2,
         max_features=0.7,
         n_jobs=-1,
