@@ -1,8 +1,9 @@
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Tạo file database SQLite tên là users.db
-SQLALCHEMY_DATABASE_URL = "sqlite:///./users.db"
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent.parent
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{BASE_DIR}/users.db"
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

@@ -54,8 +54,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Air Quality Forecast API", lifespan=lifespan)
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 # --- BẮT ĐẦU CODE ĐĂNG NHẬP / ĐĂNG KÝ ---
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
