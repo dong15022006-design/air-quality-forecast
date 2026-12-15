@@ -1,29 +1,29 @@
-from fastapi import Form
-from fastapi.responses import RedirectResponse
-from app.database import SessionLocal, User
-from passlib.context import CryptContext
-import asyncio
-import logging
-from contextlib import asynccontextmanager
-from datetime import datetime, timezone
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Form, FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
-import pandas as pd
+from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
-BASE_DIR = Path(__file__).resolve().parent.parent
+import asyncio
+import logging
+import pandas as pd
 import joblib
 import json
 
-from app import consumer  # Import file consumer vừa tạo
+# Import các module nội bộ
+from app import consumer
 from app.config import settings
 from app.schemas import ForecastPoint, ForecastResponse
 from app.feature_builder import build_feature_frame
+from app.database import SessionLocal, User
+from passlib.context import CryptContext
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL = None
 FEATURE_COLS = []
 
@@ -43,21 +43,28 @@ async def lifespan(app: FastAPI):
 
     # Bật 2 tiến trình chạy ngầm để lấy dữ liệu Realtime
     tasks = [
-        asyncio.create_task(consumer.poll_loop(30)), # Gọi API mỗi 30s
-        asyncio.create_task(consumer.ws_loop()),     # Lắng nghe WebSocket
+        asyncio.create_task(consumer.poll_loop(30)),
+        asyncio.create_task(consumer.ws_loop()),
     ]
     yield
-    # Tắt tiến trình khi server tắt
     for t in tasks:
         t.cancel()
         await asyncio.gather(t, return_exceptions=True)
 
 app = FastAPI(title="Air Quality Forecast API", lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
-# --- BẮT ĐẦU CODE ĐĂNG NHẬP / ĐĂNG KÝ ---
+# ==================== QUẢN LÝ XÁC THỰC ====================
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 def get_password_hash(password):
@@ -81,7 +88,6 @@ init_db()
 async def login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html")
 
-# Xử lý Đăng nhập
 @app.post("/login")
 async def login(username: str = Form(...), password: str = Form(...)):
     db = SessionLocal()
@@ -92,7 +98,7 @@ async def login(username: str = Form(...), password: str = Form(...)):
         return RedirectResponse(url="/login?error=1", status_code=303)
     
     response = RedirectResponse(url="/", status_code=303)
-    response.set_cookie(key="session_user", value=username)
+    response.set_cookie(key="session_user", value=username, httponly=True)
     return response
 
 # --- GIAO DIỆN ĐĂNG KÝ ---
@@ -100,47 +106,46 @@ async def login(username: str = Form(...), password: str = Form(...)):
 async def register_page(request: Request):
     return templates.TemplateResponse(request=request, name="register.html")
 
-# Xử lý Đăng ký tài khoản mới
 @app.post("/register")
 async def register_user(username: str = Form(...), password: str = Form(...)):
     db = SessionLocal()
-    # Kiểm tra xem username đã tồn tại chưa
     existing_user = db.query(User).filter(User.username == username).first()
     if existing_user:
         db.close()
         return RedirectResponse(url="/register?error=exists", status_code=303)
     
-    # Tạo user mới
     new_user = User(username=username, hashed_password=get_password_hash(password))
     db.add(new_user)
     db.commit()
     db.close()
     
-    # Đăng ký xong tự động chuyển sang đăng nhập
     return RedirectResponse(url="/login?success=1", status_code=303)
 
-# --- BẢO VỆ TRANG CHỦ ---
+# --- CHẾ ĐỘ KHÁCH (GUEST MODE) ---
+@app.get("/guest")
+async def guest_mode():
+    response = RedirectResponse(url="/", status_code=303)
+    response.set_cookie(key="session_user", value="guest", httponly=True)
+    return response
+
+# --- BẢO VỆ TRANG CHỦ (ĐÃ SỬA LỖI TRÙNG LẶP) ---
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard(request: Request):
     user = request.cookies.get("session_user")
+    # Nếu chưa có cookie (chưa đăng nhập và chưa phải khách) -> chuyển về login
     if not user:
         return RedirectResponse(url="/login")
     return templates.TemplateResponse(request=request, name="dashboard.html")
 
-# Tính năng Đăng xuất
+# --- ĐĂNG XUẤT ---
 @app.get("/logout")
 async def logout():
     response = RedirectResponse(url="/login")
     response.delete_cookie("session_user")
     return response
-# --- KẾT THÚC CODE ĐĂNG NHẬP / ĐĂNG KÝ ---
 
-# Route 1: Giao diện Web
-@app.get("/", response_class=HTMLResponse)
-async def serve_dashboard(request: Request):
-    return templates.TemplateResponse(request=request, name="dashboard.html")
+# ==================== CÁC API KHÁC ====================
 
-# Route 2: Kiểm tra sức khỏe Server
 @app.get("/health")
 def health():
     return {
@@ -149,37 +154,27 @@ def health():
         "buffer_rows": len(consumer.get_buffer())
     }
 
-# Route 3: API Dự báo (Lấy dữ liệu từ RAM)
 @app.get("/api/v1/forecast", response_model=ForecastResponse)
 def forecast():
     if MODEL is None:
         raise HTTPException(503, "Model chưa được load")
     
-    # 1. Lấy dữ liệu lịch sử từ file Parquet làm nền
-    BASE_DIR = Path(__file__).resolve().parent.parent
     df_hist = pd.read_parquet(BASE_DIR / "data/observations.parquet")
     df_hist["source_datetime"] = pd.to_datetime(df_hist["source_datetime"])
     
-    # 2. Lấy dữ liệu realtime từ RAM
     df_rt = consumer.get_buffer()
     
     if not df_rt.empty:
         df_rt["source_datetime"] = pd.to_datetime(df_rt["source_datetime"])
-        # Gộp dữ liệu lịch sử và realtime, xóa trùng lặp
         df_combined = pd.concat([df_hist, df_rt], ignore_index=True)
         df_combined = df_combined.drop_duplicates(subset=["station", "source_datetime"], keep="last")
     else:
-        # Nếu chưa có realtime, chỉ dùng dữ liệu lịch sử để test
         df_combined = df_hist
         
-    # 3. Lấy 50 dòng gần nhất của mỗi trạm
     latest_data = df_combined.sort_values("source_datetime").groupby("station").tail(50)
     
     try:
-        # Tạo feature
         featured_df = build_feature_frame(latest_data)
-        
-        # Lấy dòng cuối cùng của mỗi trạm
         predict_df = featured_df.groupby("station", as_index=False).tail(1)
         predict_df = predict_df.dropna(subset=FEATURE_COLS)
         
